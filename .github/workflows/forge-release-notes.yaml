@@ -28,6 +28,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          anchor=
+          changelog_url=
+          current_notes=
+          escaped_tag=
+          heading_line=
+          new_notes=
+
           # 1. Find the CHANGELOG.md heading
 
           escaped_tag=$(printf '%s\n' "${TAG#v}" | sed 's/\./\\./g')
@@ -58,10 +65,15 @@ jobs:
 
           current_notes=$(gh release view "$TAG" --json body -q .body)
 
-          changelog_notes=$(printf "[CHANGELOG release notes](%s)" "$changelog_url")
+          changelog_link=$(printf "[CHANGELOG release notes](%s)" "$changelog_url")
 
           if [[ -z "$current_notes" ]]; then
-            gh release edit "$TAG" --notes "$changelog_notes"
+            new_notes=$(printf "%s\n\n%s\\n\\n%s" \
+              "$changelog_link" \
+              "The GitHub-generated archives \`Source Code (zip)\` and \`Source Code (tar.gz)\` are incomplete (read more at [#156 comment](https://github.com/olets/zsh-abbr/issues/156#issuecomment-2475736885))." \
+              "Instead, use \`${TAG}.tar.gz\`. Its SHA256 is in \`${TAG}.sha256\`. Or clone this repo at the tag ${TAG}.")
+
+            gh release edit "$TAG" --notes "$new_notes"
             exit 0
           fi
 
@@ -70,6 +82,6 @@ jobs:
             exit 0
           fi
 
-          NEW_NOTES=$(printf "%s\n\n%s" "$changelog_notes" "$current_notes")
+          new_notes=$(printf "%s\n\n%s" "$changelog_link" "$current_notes")
 
-          gh release edit "$TAG" --notes "$NEW_NOTES"
+          gh release edit "$TAG" --notes "$new_notes"
