@@ -1,0 +1,75 @@
+name: Write forge release notes
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to attach archive to (e.g., v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  write_release_notes:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.event.repository.default_branch }}
+      TAG: ${{ inputs.tag }}
+
+    steps:
+      - name: Checkout code at the target release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+      
+      - name: Find heading and update release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 1. Find the CHANGELOG.md heading
+
+          escaped_tag=$(printf '%s\n' "${TAG#v}" | sed 's/\./\\./g')
+          heading_line=$(grep -E "^# *\[v?${escaped_tag}\]" CHANGELOG.md | head -n 1 || true)
+
+          if [ -z "$heading_line" ]; then
+            echo "No matching heading found for $TAG in CHANGELOG.md"
+            exit 1
+          fi
+
+          # 2. Convert the heading into its URL
+
+          anchor=$(echo "$heading_line" | python3 -c '
+          import re, sys
+          line = sys.stdin.read().strip()
+          line = re.sub(r"^#+\s*", "", line)              # Strip leading #
+          line = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", line) # Keep link text, drop URL
+          line = line.lower()
+          line = re.sub(r"[^\w\s-]", "", line)             # Remove punctuation (dots, parens, etc.)
+          line = re.sub(r"\s+", "-", line).strip("-")      # Replace spaces with hyphens
+          print(line)
+          ')
+
+          changelog_url="${{ github.server_url }}/${{ github.repository }}/blob/${BRANCH}/CHANGELOG.md#${anchor}"
+          echo "Generated URL: $changelog_url"
+
+          # 3. Update the notes
+
+          current_notes=$(gh release view "$TAG" --json body -q .body)
+
+          changelog_notes=$(printf "[CHANGELOG release notes](%s)" "$changelog_url")
+
+          if [[ -z "$current_notes" ]]; then
+            gh release edit "$TAG" --notes "$changelog_notes"
+            exit 0
+          fi
+
+          if [[ "$current_notes" == *"$changelog_url"* ]]; then
+            echo "Changelog link is already in the release notes. Skipping."
+            exit 0
+          fi
+
+          NEW_NOTES=$(printf "%s\n\n%s" "$changelog_notes" "$current_notes")
+
+          gh release edit "$TAG" --notes "$NEW_NOTES"
