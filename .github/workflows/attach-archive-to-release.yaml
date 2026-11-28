@@ -1,15 +1,26 @@
 name: Build and Attach Release Archive
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
-      archive_name:
-        description: 'Name to use for the archive'
-        required: true
-        type: string
-      release_tag:
+      tag:
         description: 'Existing release tag to attach archive to (e.g., v1.0.0)'
         required: true
+        type: string
+
+      archive_name:
+        description: 'Name to use for the archive (defaults to the tag)'
+        type: string
+
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to attach archive to (e.g., v1.0.0)'
+        required: true
+        type: string
+
+      archive_name:
+        description: 'Name to use for the archive (defaults to the tag)'
         type: string
 
 permissions:
@@ -19,14 +30,14 @@ jobs:
   attach-archive:
     runs-on: ubuntu-latest
     env:
-      ARCHIVE_NAME: ${{ inputs.archive_name }}
-      TARGET_TAG: ${{ inputs.release_tag }}
+      ARCHIVE_NAME: ${{ inputs.archive_name || inputs.tag }}
+      TAG: ${{ inputs.tag }}
 
     steps:
       - name: Checkout code at the target release tag
         uses: actions/checkout@v4
         with:
-          ref: ${{ env.TARGET_TAG }}
+          ref: ${{ env.TAG }}
           submodules: recursive
 
       - name: Install git-archive-all
@@ -42,4 +53,12 @@ jobs:
         run: |
           CHECKSUM_FILE="${ARCHIVE_NAME}.sha256"
           sha256sum "${ARCHIVE_NAME}.tar.gz" > "${CHECKSUM_FILE}"
-          gh release upload "${TARGET_TAG}" "${ARCHIVE_NAME}.tar.gz" "${CHECKSUM_FILE}" --clobber
+          gh release upload "${TAG}" "${ARCHIVE_NAME}.tar.gz" "${CHECKSUM_FILE}" --clobber
+
+          current_notes=$(gh release view "$TAG" --json body -q .body)
+          new_notes=$(printf "%s\\n\\n%s" \
+            "The GitHub-generated archives \`Source Code (zip)\` and \`Source Code (tar.gz)\` are incomplete (read more at [#156 comment](https://github.com/olets/zsh-abbr/issues/156#issuecomment-2475736885))." \
+            "Instead, use \`${ARCHIVE_NAME}.tar.gz\`. Its SHA256 is in \`${ARCHIVE_NAME}.sha256\`. Or clone this repo at the tag ${TAG}.")
+          [[ -n "$current_notes" ]] && new_notes=$(printf "%s\\n\\n%s" "$current_notes" "$new_notes")
+
+          gh release edit "$TAG" --notes "$new_notes"

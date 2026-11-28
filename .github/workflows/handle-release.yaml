@@ -1,0 +1,26 @@
+name: Handle release
+
+on:
+  release:
+    types: [published, released]
+
+jobs:
+  attach_archive_to_release:
+    if: github.event.action != 'released' # "released" is prerelease getting promoted. these jobs already ran on `published`
+    with:
+      tag: ${{ github.event.release.tag_name }}
+    uses: ./.github/workflows/attach-archive-to-release.yaml
+    secrets: inherit
+
+  write_changelog_link_to_release_notes:
+    if: github.event.action != 'released' # "released" is prerelease getting promoted. these jobs already ran on `published`
+    with:
+      tag: ${{ github.event.release.tag_name }}
+    needs: attach_archive_to_release
+    uses: ./.github/workflows/write-changelog-link-to-release-notes.yaml
+
+  bump_homebrew_formulae:
+    if: github.event.release.prerelease != true
+    with:
+      tag: ${{ github.event.release.tag_name }}
+    uses: ./.github/workflows/bump-homebrew-formulae.yaml
