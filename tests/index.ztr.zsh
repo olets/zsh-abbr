@@ -86,12 +86,6 @@ main() {
 
   test_dir=$abbr_dir/tests
 
-  if [[ ${(%):-%#} == '#' ]]; then
-    test_tmpdir=${${TMPDIR:-/tmp}%/}/zsh-abbr-privileged-users-tests
-  else
-    test_tmpdir=${${TMPDIR:-/tmp}%/}/zsh-abbr-tests
-  fi
-
   # Save user configuration
   abbr_expand_and_accept_push_abbreviated_line_to_history_saved=$ABBR_EXPAND_AND_ACCEPT_PUSH_ABBREVIATED_LINE_TO_HISTORY
   abbr_expand_push_abbreviation_to_history_saved=$ABBR_EXPAND_PUSH_ABBREVIATION_TO_HISTORY
@@ -130,7 +124,7 @@ main() {
   ABBR_QUIET=1
   ABBR_SET_LINE_CURSOR=0
   ABBR_SET_EXPANSION_CURSOR=0
-  ABBR_TMPDIR=$test_tmpdir
+  ABBR_TMPDIR=${${TMPDIR:-/tmp}%/} #$test_tmpdir
   ABBR_USER_ABBREVIATIONS_FILE=$test_dir/abbreviations.$RANDOM.tmp
   unalias -m '*'
   unset -f ABBR_SPLIT_FN
