@@ -113,7 +113,7 @@ fi
 # This solution's appending the ID when using XDG_RUNTIME_DIR
 # makes the final directory more predictable at the cost of
 # not taking advantage of XDG_RUNTIME_DIR's being user-specific.
-typeset -g _abbr_tmpdir=${${ABBR_TMPDIR:-${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}}%/}/zsh-abbr-${UID}
+typeset -g _abbr_tmpdir=${${ABBR_TMPDIR:-${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}}%/}/zsh-abbr-${EUID}
 
 # The file abbreviations are stored in
 typeset -g ABBR_USER_ABBREVIATIONS_FILE=$ABBR_USER_ABBREVIATIONS_FILE
