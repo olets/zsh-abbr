@@ -50,8 +50,7 @@ main() {
     test_abbr_expansion \
     test_abbr_expansion_2 \
     test_dir \
-    test_prefix \
-    test_tmpdir
+    test_prefix
 
   local -a abbr_scalar_prefixes_saved
   local -a abbr_glob_prefixes_saved
@@ -124,7 +123,7 @@ main() {
   ABBR_QUIET=1
   ABBR_SET_LINE_CURSOR=0
   ABBR_SET_EXPANSION_CURSOR=0
-  ABBR_TMPDIR=${${TMPDIR:-/tmp}%/} #$test_tmpdir
+  ABBR_TMPDIR=${${TMPDIR:-/tmp}%/}
   ABBR_USER_ABBREVIATIONS_FILE=$test_dir/abbreviations.$RANDOM.tmp
   unalias -m '*'
   unset -f ABBR_SPLIT_FN
