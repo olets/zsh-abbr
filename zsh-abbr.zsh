@@ -775,7 +775,7 @@ abbr() {
       abbreviation=${1%%=*}
       expansion=${1#*=}
 
-      _abbr:util_add $abbreviation "$('builtin' 'echo' $expansion)"
+      _abbr:util_add $abbreviation "$expansion"
     }
 
     _abbr:util_check_command() {
@@ -938,13 +938,13 @@ abbr() {
       typeset -p ABBR_GLOBAL_USER_ABBREVIATIONS > ${_abbr_tmpdir}global-user-abbreviations
       for abbreviation in ${(iko)ABBR_GLOBAL_USER_ABBREVIATIONS}; do
         expansion=${ABBR_GLOBAL_USER_ABBREVIATIONS[$abbreviation]}
-        'builtin' 'echo' "abbr -g $abbreviation=$expansion" >> "$user_updated"
+        'builtin' 'print' -r -- "abbr -g $abbreviation=$expansion" >> "$user_updated"
       done
 
       typeset -p ABBR_REGULAR_USER_ABBREVIATIONS > ${_abbr_tmpdir}regular-user-abbreviations
       for abbreviation in ${(iko)ABBR_REGULAR_USER_ABBREVIATIONS}; do
         expansion=${ABBR_REGULAR_USER_ABBREVIATIONS[$abbreviation]}
-        'builtin' 'echo' "abbr $abbreviation=$expansion" >> $user_updated
+        'builtin' 'print' -r -- "abbr $abbreviation=$expansion" >> $user_updated
       done
 
       'command' 'mv' $user_updated $ABBR_USER_ABBREVIATIONS_FILE
@@ -1249,7 +1249,7 @@ _abbr_regular_expansion() {
             # this quotation mark to fix syntax highlighting "
           done
 
-          'builtin' 'echo' - $expansion
+          'builtin' 'print' -r -- $expansion
         }
 
         # this quotation mark to fix syntax highlighting "
@@ -1275,7 +1275,7 @@ _abbr_regular_expansion() {
           expansion=$(_abbr_regular_expansion:get_expansion:get_prefixed_expansion $abbreviation 0)
         fi
 
-        'builtin' 'echo' - $expansion
+        'builtin' 'print' -r -- $expansion
       } always {
         unfunction -m _abbr_regular_expansion:get_expansion:get_prefixed_expansion
       }
@@ -1296,7 +1296,7 @@ _abbr_regular_expansion() {
       expansion=$(_abbr_regular_expansion:get_expansion $abbreviation 0)
     fi
 
-    'builtin' 'echo' - ${(Q)expansion}
+    'builtin' 'print' -r -- ${(Q)expansion}
   } always {
     unfunction -m _abbr_regular_expansion:get_expansion
   }
@@ -1503,7 +1503,7 @@ _abbr_global_expansion() {
     expansion=${ABBR_GLOBAL_USER_ABBREVIATIONS[${(qqq)abbreviation}]}
   fi
 
-  'builtin' 'echo' - ${(Q)expansion} #  this bracket for syntax highlighting }
+  'builtin' 'print' -r -- ${(Q)expansion} #  this bracket for syntax highlighting }
 }
 
 _abbr_load_user_abbreviations() {

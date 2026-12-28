@@ -3,6 +3,8 @@
 main() {
   emulate -LR zsh
 
+  local -A reply
+
   {
     ZTR_TEARDOWN_FN() {
       emulate -LR zsh
@@ -68,6 +70,36 @@ main() {
     abbr import-aliases
     ztr test '[[ ${ABBR_REGULAR_USER_ABBREVIATIONS[${(qqq)abbreviation}]} == ${(qqq)expansion} ]]' \
       "Can import a double-quoted alias with single quotation marks" \
+      "Dependencies: erase"
+
+    # Backslashes
+
+    abbreviation=zsh_abbr_test_alias
+    ZTR_TEARDOWN_ARGS=$abbreviation
+    expansion='a \"b\" \n \033[0m \\ c'
+    alias $abbreviation=$expansion
+    abbr import-aliases
+    ztr test '[[ ${ABBR_REGULAR_USER_ABBREVIATIONS[${(qqq)abbreviation}]} == ${(qqq)expansion} ]]' \
+      "Can import an alias whose expansion has backslash escape sequences" \
+      "Dependencies: erase"
+
+    abbreviation=zsh_abbr_test_alias
+    ZTR_TEARDOWN_ARGS=$abbreviation
+    expansion='a \"b\" \n \033[0m \\ c'
+    alias $abbreviation=$expansion
+    abbr import-aliases
+    ztr test '[[ $(<$ABBR_USER_ABBREVIATIONS_FILE) == "abbr ${(qqq)abbreviation}=${(qqq)expansion}" ]]' \
+      "Saves an imported alias whose expansion has backslash escape sequences to the user abbreviations file unchanged" \
+      "Dependencies: erase"
+
+    abbreviation=zsh_abbr_test_alias
+    ZTR_TEARDOWN_ARGS=$abbreviation
+    expansion='a \"b\" \n \033[0m \\ c'
+    alias $abbreviation=$expansion
+    abbr import-aliases
+    abbr-expand-line $abbreviation
+    ztr test '[[ $reply[loutput] == "$expansion" ]]' \
+      "Expands an imported alias whose expansion has backslash escape sequences to the alias's text" \
       "Dependencies: erase"
   } always {
     unfunction -m ZTR_TEARDOWN_FN
