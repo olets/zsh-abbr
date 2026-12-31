@@ -69,6 +69,17 @@ main() {
     ztr test '[[ ${ABBR_REGULAR_USER_ABBREVIATIONS[${(qqq)abbreviation}]} == ${(qqq)expansion} ]]' \
       "Can import a double-quoted alias with single quotation marks" \
       "Dependencies: erase"
+
+    # Backslashes
+
+    abbreviation=zsh_abbr_test_alias
+    ZTR_TEARDOWN_ARGS=$abbreviation
+    expansion='a\tb'
+    alias $abbreviation=$expansion
+    abbr import-aliases
+    ztr test '[[ ${ABBR_REGULAR_USER_ABBREVIATIONS[${(qqq)abbreviation}]} == ${(qqq)expansion} ]]' \
+      "Can import an alias with a backslash without interpreting it" \
+      "Dependencies: erase"
   } always {
     unfunction -m ZTR_TEARDOWN_FN
   }
