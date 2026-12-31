@@ -1285,9 +1285,6 @@ _abbr_regular_expansion() {
     # do not expand empty string or all-whitespace string
 
     ABBR_SPLIT_FN $abbreviation
-    # TODO zsh convention is to name array reply variables as `reply` (lowercase)
-    # but ABBR_SPLIT_FN is intended to be overridable externally, so changing that would
-    # be breaking. Once fixed, update this to `reply`.
     words=( "${(@)REPLY}" )
     REPLY=
     if (( ! $#words )) return 1
